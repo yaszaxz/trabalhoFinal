@@ -1,16 +1,16 @@
 #include <stdio.h>
 #include <windows.h> // possui uma função que permite o programa exibir letras com acentos
 
+
 void exibirAjuda(){
     int opcao; // variável para receber a opção desejada no menu de ajuda
-
     printf("------------------MENU DE AJUDA-------------------\n");
     printf("Com o que você precisa de ajuda?\n");
     printf("==================================================\n");
-    printf("| 'Registrar um item': ..................... (1) |\n");
-    printf("| 'Consultar um item': ..................... (2) |\n");
-    printf("| 'Remover um item': ....................... (3) |\n");
-    printf("| Encerrar ajuda ........................... (4) |\n"); 
+    printf("| Comando 'Registrar um item': ............. (1) |\n");
+    printf("| Comando 'Consultar um item': ............. (2) |\n");
+    printf("| Comando 'Remover um item': ............... (3) |\n");
+    printf("| Encerrar ajuda: .......................... (4) |\n"); 
     printf("==================================================\n");
     
     while (1){     
