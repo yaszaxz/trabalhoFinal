@@ -134,7 +134,35 @@ void exibirAjuda(){
 
 
 }
+//Função Mostra todos os itens
+void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
+                 int capacidadeItens[LINHAS],
+                 int ativo[LINHAS],
+                 int indiceAtual){
 
+    printf("\n--------------- ITENS REGISTRADOS ---------------\n");
+
+    int encontrou = 0;
+
+    for(int i = 0; i < indiceAtual; i++){
+
+        if(ativo[i] == 1){
+
+            printf("-----------------------------------------------\n");
+            printf("Item: %s\n", itens[i]);
+            printf("Capacidade máxima: %d\n", capacidadeItens[i]);
+             printf("-----------------------------------------------\n");    
+            encontrou = 1;
+        }
+    }
+
+    if(encontrou == 0){
+        printf("Não tem itens na mochila.\n");
+    }
+
+    printf("-----------------------------------------------\n");
+    return 1;
+}
 // ===================================================================================
 
 int main(){
@@ -178,6 +206,11 @@ int main(){
                 }
                 printf("Voltando ao menu principal...\n");
                 Sleep(2000); // pausa de 2 segundos (2000 ms)
+                break;
+            case 2:
+                listarItens(itens, capacidadeItens, ativo, indiceAtual);
+                printf("\nRetornando ao menu principal...\n");
+                Sleep(2000);
                 break;
             case 7:
                 exibirAjuda();
