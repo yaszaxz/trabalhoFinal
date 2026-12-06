@@ -173,7 +173,7 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     }
     
     printf("\nPressione '0' para voltar para o menu principal: ");
-    scanf("%d", sair);
+    scanf("%d", &sair);
     printf("\n-----------------------------------------------\n");
 
     if(sair == 0){
