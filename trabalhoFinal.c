@@ -1,5 +1,6 @@
 #include <stdio.h>
-#include <string.h> 
+#include <string.h>
+#include <ctype.h> // para usar o comando toupper
 #include <windows.h> // possui uma função que permite o programa exibir letras com acentos
 
 // Variáveis globais de tamanho para facilitar o trabalho
@@ -43,10 +44,22 @@ int cadastrarItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIt
     printf("Digite o nome do item a ser cadastrado:\n");
     // esse if verifica se nenhum erro na leitura ocorreu, como por exemplo:
     // o usuário digita números em vez de letras e fim de entrada (EOF)
-    if (fgets(nomeItem, sizeof(nomeItem), stdin) == NULL) {
+    if(fgets(nomeItem, sizeof(nomeItem), stdin) == NULL){
         return 0;
     }
     nomeItem[strcspn(nomeItem, "\n")] = '\0'; // troca enters pelo caractere nulo
+
+    // Loop para deixar os caracteres todos maiúsculos
+    for(int i = 0; nomeItem[i] != '\0'; i++){
+        nomeItem[i] = (char)toupper((unsigned char)nomeItem[i]);
+    }
+
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1 && strcmp(itens[i], nomeItem) == 0){
+            printf("O item '%s' já está cadastrado.\n", nomeItem);
+            return 0;
+        }
+    }
 
     printf("Digite a capacidade máxima de %s no inventário: ", nomeItem);
     if (scanf("%d", &capacidade) != 1) {
@@ -207,7 +220,7 @@ int main(){
                     indiceAtual++;
                 }
                 printf("Retornando ao menu principal...\n");
-                Sleep(1000); // pausa de 1 segundos (1000 ms)
+                Sleep(1500); // pausa de 1 segundos (1000 ms)
                 break;
             case 2:
                 listarItens(itens, capacidadeItens, ativo, indiceAtual);
