@@ -40,11 +40,12 @@ int cadastrarItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIt
         printf("Retornando ao menu principal.\n");
         return 0; 
     }
-    
+    printf("------------------MENU DE CADASTRO-----------------\n");
     printf("Digite o nome do item a ser cadastrado:\n");
     // esse if verifica se nenhum erro na leitura ocorreu, como por exemplo:
     // o usuário digita números em vez de letras e fim de entrada (EOF)
     if(fgets(nomeItem, sizeof(nomeItem), stdin) == NULL){
+        printf("Erro no cadastro.\n");
         return 0;
     }
     nomeItem[strcspn(nomeItem, "\n")] = '\0'; // troca enters pelo caractere nulo
@@ -89,8 +90,6 @@ int cadastrarItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIt
 
     capacidadeItens[indiceAtual] = capacidade; 
     ativo[indiceAtual] = 1;
-
-    printf("%s cadastrado(a) com sucesso!", nomeItem);
 
     return 1;
 }
@@ -158,15 +157,14 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     printf("\n--------------- ITENS REGISTRADOS ---------------\n");
 
     int encontrou = 0;
+    int sair;
 
     for(int i = 0; i < indiceAtual; i++){
 
         if(ativo[i] == 1){
-
-            printf("-----------------------------------------------\n");
             printf("Item: %s\n", itens[i]);
-            printf("Capacidade máxima: %d\n", capacidadeItens[i]);
-            // printf("-----------------------------------------------\n");    
+            printf("Capacidade máxima: %d\n", capacidadeItens[i]);  
+            printf("-----------------------------------------------\n");
             encontrou = 1;
         }
     }
@@ -174,9 +172,44 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     if(encontrou == 0){
         printf("Não tem itens na mochila.\n");
     }
+    
+    printf("\nPressione '0' para voltar para o menu principal: ");
+    scanf("%d", sair);
+    printf("\n-----------------------------------------------\n");
 
-    printf("-----------------------------------------------\n");
+    if(sair == 0){
+        return;
+    }
+}
+
+void consultarItem (char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeItens[LINHAS], int ativo[LINHAS]){
+    char nomeItem[COLUNAS_ITENS_CAPACIDADE];
+
+    printf("-----------------MENU DE CONSULTA-----------------\n");
+    printf("Digite o nome do item a ser consultado:\n");
+
+    if(fgets(nomeItem, sizeof(nomeItem), stdin) == NULL){
+        printf("Erro de entrada.\n");
+    }
+    nomeItem[strcspn(nomeItem, "\n")] = '\0'; // troca enters pelo caractere nulo
+
+    // Loop para deixar os caracteres todos maiúsculos
+    for(int i = 0; nomeItem[i] != '\0'; i++){
+        nomeItem[i] = (char)toupper((unsigned char)nomeItem[i]);
+    }
+
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1 && strcmp(itens[i], nomeItem) == 0){
+            printf("Item: %s\n", nomeItem);
+            printf("Capacidade: %d\n", capacidadeItens[i]);
+            return;
+        }
+    }
+
+    // essa parte só vai ser executada caso o for não encontre o item, pois tem um return dentro do for caso ele seja encontrado
+    printf("'%s' não existe.\n", nomeItem);
     return;
+
 }
 // ===================================================================================
 
@@ -225,7 +258,12 @@ int main(){
             case 2:
                 listarItens(itens, capacidadeItens, ativo, indiceAtual);
                 printf("Retornando ao menu principal...\n");
-                Sleep(2000);
+                Sleep(1000);
+                break;
+            case 3:
+                consultarItem(itens, capacidadeItens, ativo);
+                printf("Retornando ao menu principal...\n");
+                Sleep(3000);
                 break;
             case 7:
                 exibirAjuda();
