@@ -44,6 +44,7 @@ int cadastrarItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIt
     printf("Digite o nome do item a ser cadastrado:\n");
     // esse if verifica se nenhum erro na leitura ocorreu, como por exemplo:
     // o usuário digita números em vez de letras e fim de entrada (EOF)
+    // ele também já realiza a leitura do valor digitado
     if(fgets(nomeItem, sizeof(nomeItem), stdin) == NULL){
         printf("Erro no cadastro.\n");
         return 0;
@@ -92,59 +93,6 @@ int cadastrarItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIt
     ativo[indiceAtual] = 1;
 
     return 1;
-}
-
-void exibirAjuda(){
-    while (1){     
-        int opcao; // variável para receber a opção desejada no menu de ajuda
-
-        printf("------------------MENU DE AJUDA-------------------\n");
-        printf("Com o que você precisa de ajuda?\n");
-        printf("==================================================\n");
-        printf("| Comando 'Registrar um item': ............. (1) |\n");
-        printf("| Comando 'Consultar um item': ............. (2) |\n");
-        printf("| Comando 'Remover um item': ............... (3) |\n");
-        printf("| Encerrar ajuda: .......................... (4) |\n"); 
-        printf("==================================================\n");
-
-        printf("Escolha uma opção: ");
-        scanf("%d", &opcao);
-        printf("\n");
-    
-        switch(opcao){
-            case 1:
-                printf("O comando 'Registrar um item' irá solicitar que você nomeie um item e informe o limite dele para o inventário.\n");
-                printf("Importante ressaltar que esse comando NÃO adiciona o item ao inventário, ele apenas o guarda na memória do jogo.\n\n");
-                
-                printf("Retornando ao menu de ajuda...\n");
-                Sleep(7000);
-                break;
-            case 2:
-                printf("O comando 'Consultar um item' irá solicitar o nome de um item e vai exibir na tela os dados dele (nome e capacidade).\n\n");
-                
-                printf("Retornando ao menu de ajuda...\n");
-                Sleep(4000);
-                break;
-            case 3:
-                printf("O comando 'Remover um item' irá solicitar o nome de um item e irá removê-lo da memória.\n\n");
-
-                printf("Retornando ao menu de ajuda...\n");
-                Sleep(4000);
-                break;
-            case 4:
-                printf("Retornando ao menu principal...\n");
-                Sleep(1000);
-                return;
-            default:
-                printf("Opção inválida, digite novamente.");
-
-                printf("Retornando ao menu de ajuda...\n");
-                Sleep(2000);
-                break;
-        }
-    }
-
-
 }
 
 // Função Mostra todos os itens
@@ -265,6 +213,105 @@ void removerItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIte
     printf("'%s' não existe.\n", nomeItem);
     return;
 }
+
+// Ela é um int assim como a cadastrar
+int cadastroEspecifico(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeItens[LINHAS], 
+    int ativo[LINHAS], int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS], int jogadaAtual, int *indiceObtido){
+    
+    char nomeItem[COLUNAS_ITENS_CAPACIDADE]; // variável apenas para procurar o item desejado
+    int indiceItem = -1; // índice do item digitado, esse valor que entra na matriz
+    int quantidadeObtida;
+    int encontrou = 0;
+    
+    // Antes de exibir qualquer coisa na tela ele verifica se tem algum item ativo registrado
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1){
+            encontrou = 1;
+            break;
+        }
+    }
+    
+    // Se nenhum item ativo for encontrado, o valor de "encontrado" vai continuar sendo 0
+    // então ele cai nesse if embaixo e volta para o menu principal
+    if(encontrou == 0){
+        printf("Não tem itens registrados.\n");
+        return 0;
+    }
+
+    printf("----------------MENU DE INVENTÁRIO----------------\n");
+    printf("Digite o nome do item a ser obtido: ");
+    // leitura do nome do item
+    if(fgets(nomeItem, sizeof(nomeItem), stdin) == NULL){
+        printf("Erro no cadastro.\n");
+        return 0;
+    }
+
+    nomeItem[strcspn(nomeItem, "\n")] = '\0'; // troca enters pelo caractere nulo
+
+    // Loop para deixar os caracteres todos maiúsculos
+    for(int i = 0; nomeItem[i] != '\0'; i++){
+        nomeItem[i] = (char)toupper((unsigned char)nomeItem[i]);
+    }
+
+    // Percorre a lista de itens e compara o nome digitado
+    // com o nome na matriz. Se o item informado estiver na matriz, ele vai pegar o índice dele
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1 && strcmp(itens[i], nomeItem) == 0){
+            indiceItem = i;
+            break;
+        }
+    }
+
+    if(indiceItem == -1){
+        printf("O item '%s' não existe.\n", nomeItem);
+        return 0;
+    }
+
+    // Soma quantas vezes o item em questão já foi obtido
+    int totalJaObtido = 0;
+    for(int i = 0; i < jogadaAtual - 1; i++){
+        if(matrizCadastroEspecifico[i][1] == indiceItem){
+            totalJaObtido += matrizCadastroEspecifico[i][2];
+        }
+    }
+
+    int restante = capacidadeItens[indiceItem] - totalJaObtido;
+    if(restante <= 0){
+        printf("Você já atingiu a capacidade máxima (%d) de '%s'.\n", capacidadeItens[indiceItem], nomeItem);
+    }
+
+    printf("Total já obtido de '%s': %d/%d (restante permitido: %d).\n",nomeItem, totalJaObtido, capacidadeItens[indiceItem], restante);
+    printf("Digite quantos(as) '%s' você deseja conseguir: ", nomeItem);
+
+    if(scanf("%d", &quantidadeObtida) != 1){
+        printf("Quantidade inválida.\n");
+        while (getchar() != '\n');
+        return 0;
+    }
+
+    while(quantidadeObtida <= 0 || quantidadeObtida > restante){
+        printf("Valor inválido. Digite um valor entre 1 e %d para '%s': ",
+               restante, nomeItem);
+        if (scanf("%d", &quantidadeObtida) != 1) {
+            printf("Quantidade inválida.\n");
+            while (getchar() != '\n');
+            return 0;
+        }
+    }
+    
+    while (getchar() != '\n');
+
+    // Definição da matriz
+    matrizCadastroEspecifico[jogadaAtual - 1][0] = jogadaAtual;
+    matrizCadastroEspecifico[jogadaAtual - 1][1] = indiceItem;
+    matrizCadastroEspecifico[jogadaAtual - 1][2] = quantidadeObtida;
+
+    if (indiceObtido != NULL) {
+        *indiceObtido = indiceItem;
+    }
+
+    return 1;
+}
 // ===================================================================================
 
 int main(){
@@ -274,6 +321,8 @@ int main(){
     char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE];
     int capacidadeItens[LINHAS];
     int ativo[LINHAS];
+    int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS];
+    int jogadaAtual = 1;
     int indiceAtual = 0;
     
     while (1){
@@ -287,9 +336,8 @@ int main(){
         printf("| Consultar um item: ....................... (3) |\n");
         printf("| Remover um item: ......................... (4) |\n");
         printf("| Obter um item: ........................... (5) |\n");
-        printf("| Listar todos os itens obtidos: ........... (6) |\n");
-        printf("| Ajuda: ................................... (7) |\n");
-        printf("| Encerrar o programa: ..................... (8) |\n");
+        printf("| Mostrar inventário: ...................... (6) |\n");
+        printf("| Encerrar o programa: ..................... (7) |\n");
         printf("==================================================\n");
         
         printf("Digite o comando: ");
@@ -307,7 +355,7 @@ int main(){
                     indiceAtual++;
                 }
                 printf("Retornando ao menu principal...\n");
-                Sleep(1500); // pausa de 1 segundos (1000 ms)
+                Sleep(1500);
                 break;
             case 2:
                 listarItens(itens, capacidadeItens, ativo, indiceAtual);
@@ -324,10 +372,16 @@ int main(){
                 printf("Retornando ao menu principal...\n");
                 Sleep(1000);
                 break;
-            case 7:
-                exibirAjuda();
+            case 5:
+                int indiceObtido = -1;
+                if(cadastroEspecifico(itens, capacidadeItens, ativo, matrizCadastroEspecifico, jogadaAtual, &indiceObtido)){
+                    printf("\nItem '%s' obtido com sucesso!\n", itens[indiceObtido]);
+                    jogadaAtual++;
+                }
+                printf("Retornando ao menu principal...\n");
+                Sleep(1500);
                 break;
-            case 8:
+            case 7:
                 char confirmarSaida;
                 printf("Tem certeza que deseja encerrar o programa, seus dados não serão salvos (S/N): ");
                 scanf(" %c", &confirmarSaida);
