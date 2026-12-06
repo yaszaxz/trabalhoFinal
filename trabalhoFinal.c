@@ -134,7 +134,9 @@ void exibirAjuda(){
 
 
 }
+
 //Função Mostra todos os itens
+// Mostra somente o nome de cada item e a sua capacidade no inventário
 void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
                  int capacidadeItens[LINHAS],
                  int ativo[LINHAS],
@@ -151,7 +153,7 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
             printf("-----------------------------------------------\n");
             printf("Item: %s\n", itens[i]);
             printf("Capacidade máxima: %d\n", capacidadeItens[i]);
-             printf("-----------------------------------------------\n");    
+            // printf("-----------------------------------------------\n");    
             encontrou = 1;
         }
     }
@@ -161,7 +163,7 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     }
 
     printf("-----------------------------------------------\n");
-    return 1;
+    return;
 }
 // ===================================================================================
 
@@ -204,12 +206,12 @@ int main(){
                     printf("\nItem '%s' cadastrado com sucesso!\n", itens[indiceAtual]);
                     indiceAtual++;
                 }
-                printf("Voltando ao menu principal...\n");
-                Sleep(2000); // pausa de 2 segundos (2000 ms)
+                printf("Retornando ao menu principal...\n");
+                Sleep(1000); // pausa de 1 segundos (1000 ms)
                 break;
             case 2:
                 listarItens(itens, capacidadeItens, ativo, indiceAtual);
-                printf("\nRetornando ao menu principal...\n");
+                printf("Retornando ao menu principal...\n");
                 Sleep(2000);
                 break;
             case 7:
