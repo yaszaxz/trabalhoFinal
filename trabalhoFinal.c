@@ -147,7 +147,7 @@ void exibirAjuda(){
 
 }
 
-//Função Mostra todos os itens
+// Função Mostra todos os itens
 // Mostra somente o nome de cada item e a sua capacidade no inventário
 void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
                  int capacidadeItens[LINHAS],
@@ -160,7 +160,6 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     int sair;
 
     for(int i = 0; i < indiceAtual; i++){
-
         if(ativo[i] == 1){
             printf("Item: %s\n", itens[i]);
             printf("Capacidade máxima: %d\n", capacidadeItens[i]);  
@@ -170,7 +169,7 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     }
 
     if(encontrou == 0){
-        printf("Não tem itens na mochila.\n");
+        printf("Não tem itens registrados.\n");
     }
     
     printf("\nPressione '0' para voltar para o menu principal: ");
@@ -184,6 +183,20 @@ void listarItens(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
 
 void consultarItem (char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeItens[LINHAS], int ativo[LINHAS]){
     char nomeItem[COLUNAS_ITENS_CAPACIDADE];
+    int encontrou = 0;
+
+    // Antes de exibir qualquer coisa na tela ele verifica se tem algum item ativo registrado
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1){
+            encontrou = 1;
+        }
+    }
+    // Se nenhum item ativo for encontrado, o valor de "encontrado" vai continuar sendo 0
+    // então ele cai nesse if embaixo e volta para o menu principal
+    if(encontrou == 0){
+        printf("Não tem itens registrados.\n");
+        return;
+    }
 
     printf("-----------------MENU DE CONSULTA-----------------\n");
     printf("Digite o nome do item a ser consultado:\n");
@@ -210,6 +223,47 @@ void consultarItem (char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidade
     printf("'%s' não existe.\n", nomeItem);
     return;
 
+}
+
+void removerItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeItens[LINHAS], int ativo[LINHAS]){
+    char nomeItem[COLUNAS_ITENS_CAPACIDADE];
+    int encontrou = 0;
+
+    // Antes de exibir qualquer coisa na tela ele verifica se tem algum item ativo registrado
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1){
+            encontrou = 1;
+        }
+    }
+    // Se nenhum item ativo for encontrado, o valor de "encontrado" vai continuar sendo 0
+    // então ele cai nesse if embaixo e volta para o menu principal
+    if(encontrou == 0){
+        printf("Não tem itens registrados.\n");
+        return;
+    }
+
+    printf("-----------------MENU DE REMOÇÃO------------------\n");
+    printf("Digite o nome do item a ser removido:\n");
+
+    if(fgets(nomeItem, sizeof(nomeItem), stdin) == NULL){
+        printf("Erro de entrada.\n");
+    }
+    nomeItem[strcspn(nomeItem, "\n")] = '\0';
+
+    for(int i = 0; nomeItem[i] != '\0'; i++){
+        nomeItem[i] = (char)toupper((unsigned char)nomeItem[i]);
+    }
+
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1 && strcmp(itens[i], nomeItem) == 0){
+            printf("'%s' foi removido com sucesso!\n", nomeItem);
+            ativo[i] = 0;
+            return;
+        }
+    }
+
+    printf("'%s' não existe.\n", nomeItem);
+    return;
 }
 // ===================================================================================
 
@@ -265,6 +319,11 @@ int main(){
                 printf("Retornando ao menu principal...\n");
                 Sleep(3000);
                 break;
+            case 4:
+                removerItem(itens, capacidadeItens, ativo);
+                printf("Retornando ao menu principal...\n");
+                Sleep(1000);
+                break;
             case 7:
                 exibirAjuda();
                 break;
@@ -278,6 +337,10 @@ int main(){
                 }else{
                     break;
                 }
+            default:
+                printf("Comando inválido, digite um comando válido.\n");
+                Sleep(1500);
+                break;
         }
     }
 }
