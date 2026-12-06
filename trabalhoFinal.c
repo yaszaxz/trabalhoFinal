@@ -213,6 +213,48 @@ void removerItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIte
     printf("'%s' não existe.\n", nomeItem);
     return;
 }
+//o tal do case 6
+void listarCadastrosEspecificos(
+    char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
+    int capacidadeItens[LINHAS],
+    int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS],
+    int jogadaAtual){
+
+    printf("\n--------------- HISTORICO DE JOGADAS ---------------\n");
+
+    if(jogadaAtual == 1){
+        printf("Nenhuma jogada foi realizada ainda.\n");
+        return;
+    }
+
+    printf("%-10s %-25s %-12s %-15s %-15s\n",
+           "Jogada", "Item", "Capacidade", "Quant. Obtida", "Total do Item");
+
+    printf("--------------------------------------------------------------------------\n");
+
+    for(int i = 0; i < jogadaAtual - 1; i++){
+
+        int idxItem = matrizCadastroEspecifico[i][1];
+        int qtd = matrizCadastroEspecifico[i][2];
+
+        int totalObtido = 0;
+
+        for(int j = 0; j <= i; j++){
+            if(matrizCadastroEspecifico[j][1] == idxItem){
+                totalObtido += matrizCadastroEspecifico[j][2];
+            }
+        }
+
+        printf("%-10d %-25s %-12d %-15d %-15d\n",
+               matrizCadastroEspecifico[i][0],
+               itens[idxItem],
+               capacidadeItens[idxItem],
+               qtd,
+               totalObtido);
+    }
+
+    printf("--------------------------------------------------------------------------\n");
+}
 
 // Ela é um int assim como a cadastrar
 int cadastroEspecifico(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeItens[LINHAS], 
@@ -380,6 +422,17 @@ int main(){
                 }
                 printf("Retornando ao menu principal...\n");
                 Sleep(1500);
+                break;  
+           case 6:
+                listarCadastrosEspecificos(
+                itens,
+                capacidadeItens,
+                matrizCadastroEspecifico,
+                jogadaAtual
+                );
+
+                printf("Retornando ao menu principal...\n");
+                Sleep(2000);
                 break;
             case 7:
                 char confirmarSaida;
