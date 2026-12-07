@@ -213,14 +213,30 @@ void removerItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIte
     printf("'%s' não existe.\n", nomeItem);
     return;
 }
-//o tal do case 6
 
+//o tal do case 6
 void listarCadastrosEspecificos(
     char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     int capacidadeItens[LINHAS],
     int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS],
+    int ativo[LINHAS],
     int jogadaAtual
 ){
+    int sair;
+    int encontrou = 0;
+
+    for(int i = 0; i < LINHAS; i++){
+        if(ativo[i] == 1){
+            encontrou = 1;
+            break;
+        }
+    }
+
+    if(encontrou == 0){
+        printf("Não tem itens no inventário.\n");
+        return;
+    }
+
     printf("\n--------------- HISTORICO DE JOGADAS ---------------\n");
 
     if(jogadaAtual == 1){
@@ -234,22 +250,32 @@ void listarCadastrosEspecificos(
     printf("--------------------------------------------------------------------------\n");
 
     for(int i = 0; i < jogadaAtual - 1; i++){
-        int idxItem = matrizCadastroEspecifico[i][1];
-        int qtd = matrizCadastroEspecifico[i][2];
-        int totalObtido = 0;
-
-        for(int j = 0; j <= i; j++){
-            if(matrizCadastroEspecifico[j][1] == idxItem){
-                totalObtido += matrizCadastroEspecifico[j][2];
+        if(ativo[i] == 1){
+            int idxItem = matrizCadastroEspecifico[i][1];
+            int qtd = matrizCadastroEspecifico[i][2];
+            int totalObtido = 0;
+    
+            for(int j = 0; j <= i; j++){
+                if(matrizCadastroEspecifico[j][1] == idxItem){
+                    totalObtido += matrizCadastroEspecifico[j][2];
+                }
             }
+    
+            printf("%-10d %-25s %-12d %-15d %-15d\n",
+                   matrizCadastroEspecifico[i][0],
+                   itens[idxItem],
+                   capacidadeItens[idxItem],
+                   qtd,
+                   totalObtido);
         }
+    }
 
-        printf("%-10d %-25s %-12d %-15d %-15d\n",
-               matrizCadastroEspecifico[i][0],
-               itens[idxItem],
-               capacidadeItens[idxItem],
-               qtd,
-               totalObtido);
+    printf("\nPressione '0' para voltar para o menu principal: ");
+    scanf("%d", &sair);
+    printf("\n-----------------------------------------------\n");
+
+    if(sair == 0){
+        return;
     }
 
     printf("--------------------------------------------------------------------------\n");
@@ -417,43 +443,40 @@ int main(){
                 printf("Retornando ao menu principal...\n");
                 Sleep(1000);
                 break;
-               case 5: {
+            case 5:
                 int indiceObtido = -1;
 
                 if(cadastroEspecifico(itens, capacidadeItens, ativo,
                 matrizCadastroEspecifico, jogadaAtual, &indiceObtido)){
                 printf("\nItem '%s' obtido com sucesso!\n", itens[indiceObtido]);
                 jogadaAtual++;
-    }
-
+                }
                 printf("Retornando ao menu principal...\n");
                 Sleep(1500);
                 break;
-}
-
-                case 6:
+            case 6:
                 listarCadastrosEspecificos(
                 itens,
                 capacidadeItens,
                 matrizCadastroEspecifico,
+                ativo,
                 jogadaAtual
                 );
                 printf("Retornando ao menu principal...\n");
                 Sleep(2000);
                 break;
+            case 7: 
+                char confirmarSaida;
 
-            case 7: {
-             char confirmarSaida;
-
-             printf("Tem certeza que deseja encerrar o programa, seus dados não serão salvos (S/N): ");
-             scanf(" %c", &confirmarSaida);
+                printf("Tem certeza que deseja encerrar o programa, seus dados não serão salvos (S/N): ");
+                scanf(" %c", &confirmarSaida);
 
                 if(confirmarSaida == 'S' || confirmarSaida == 's'){
-                return 0;
-                } else {
-                break;
-    }
-}
+                    return 0;
+                }else{
+                    break;
+                }
+
             default:
                 printf("Comando inválido, digite um comando válido.\n");
                 Sleep(1500);
