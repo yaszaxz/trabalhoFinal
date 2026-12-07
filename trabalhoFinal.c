@@ -214,12 +214,13 @@ void removerItem(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacidadeIte
     return;
 }
 //o tal do case 6
+
 void listarCadastrosEspecificos(
     char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE],
     int capacidadeItens[LINHAS],
     int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS],
-    int jogadaAtual){
-
+    int jogadaAtual
+){
     printf("\n--------------- HISTORICO DE JOGADAS ---------------\n");
 
     if(jogadaAtual == 1){
@@ -233,10 +234,8 @@ void listarCadastrosEspecificos(
     printf("--------------------------------------------------------------------------\n");
 
     for(int i = 0; i < jogadaAtual - 1; i++){
-
         int idxItem = matrizCadastroEspecifico[i][1];
         int qtd = matrizCadastroEspecifico[i][2];
-
         int totalObtido = 0;
 
         for(int j = 0; j <= i; j++){
@@ -264,7 +263,10 @@ int cadastroEspecifico(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacid
     int indiceItem = -1; // índice do item digitado, esse valor que entra na matriz
     int quantidadeObtida;
     int encontrou = 0;
-    
+    if(jogadaAtual > LINHAS){
+    printf("Limite de %d jogadas atingido.\n", LINHAS);
+    return 0;
+}
     // Antes de exibir qualquer coisa na tela ele verifica se tem algum item ativo registrado
     for(int i = 0; i < LINHAS; i++){
         if(ativo[i] == 1){
@@ -320,6 +322,7 @@ int cadastroEspecifico(char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE], int capacid
     int restante = capacidadeItens[indiceItem] - totalJaObtido;
     if(restante <= 0){
         printf("Você já atingiu a capacidade máxima (%d) de '%s'.\n", capacidadeItens[indiceItem], nomeItem);
+         return 0;
     }
 
     printf("Total já obtido de '%s': %d/%d (restante permitido: %d).\n",nomeItem, totalJaObtido, capacidadeItens[indiceItem], restante);
@@ -360,10 +363,10 @@ int main(){
     SetConsoleOutputCP(65001); // função que permite os acentos no código
     
     // DECLARAÇÕES DAS VARIÁVEIS PARA CADASTRO DE ITENS
-    char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE];
-    int capacidadeItens[LINHAS];
-    int ativo[LINHAS];
-    int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS];
+    char itens[LINHAS][COLUNAS_ITENS_CAPACIDADE] = {0};
+    int capacidadeItens[LINHAS] = {0};
+    int ativo[LINHAS] = {0};
+    int matrizCadastroEspecifico[LINHAS][COLUNAS_DROPS] = {0};
     int jogadaAtual = 1;
     int indiceAtual = 0;
     
@@ -414,36 +417,43 @@ int main(){
                 printf("Retornando ao menu principal...\n");
                 Sleep(1000);
                 break;
-            case 5:
+               case 5: {
                 int indiceObtido = -1;
-                if(cadastroEspecifico(itens, capacidadeItens, ativo, matrizCadastroEspecifico, jogadaAtual, &indiceObtido)){
-                    printf("\nItem '%s' obtido com sucesso!\n", itens[indiceObtido]);
-                    jogadaAtual++;
-                }
+
+                if(cadastroEspecifico(itens, capacidadeItens, ativo,
+                matrizCadastroEspecifico, jogadaAtual, &indiceObtido)){
+                printf("\nItem '%s' obtido com sucesso!\n", itens[indiceObtido]);
+                jogadaAtual++;
+    }
+
                 printf("Retornando ao menu principal...\n");
                 Sleep(1500);
-                break;  
-           case 6:
+                break;
+}
+
+                case 6:
                 listarCadastrosEspecificos(
                 itens,
                 capacidadeItens,
                 matrizCadastroEspecifico,
                 jogadaAtual
                 );
-
                 printf("Retornando ao menu principal...\n");
                 Sleep(2000);
                 break;
-            case 7:
-                char confirmarSaida;
-                printf("Tem certeza que deseja encerrar o programa, seus dados não serão salvos (S/N): ");
-                scanf(" %c", &confirmarSaida);
 
-                if(confirmarSaida == ('S') || confirmarSaida == ('s')){
-                    return 0;
-                }else{
-                    break;
-                }
+            case 7: {
+             char confirmarSaida;
+
+             printf("Tem certeza que deseja encerrar o programa, seus dados não serão salvos (S/N): ");
+             scanf(" %c", &confirmarSaida);
+
+                if(confirmarSaida == 'S' || confirmarSaida == 's'){
+                return 0;
+                } else {
+                break;
+    }
+}
             default:
                 printf("Comando inválido, digite um comando válido.\n");
                 Sleep(1500);
